@@ -1,11 +1,15 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from app.models import TaskCreate, Task, PriorityUpdateRequest
+from pydantic import BaseModel, ValidationError
 
 app = FastAPI(title="Demo Task Tracker")
 
 # In-memory store (placeholder for database)
 tasks: list[Task] = []
+
+class TitleUpdateRequest(BaseModel):
+    title: str
 
 @app.get("/tasks")
 def list_tasks(completed: str = None):
@@ -54,5 +58,15 @@ def update_task_priority(task_id: int, priority_update: PriorityUpdateRequest):
                 return task
             else:
                 raise HTTPException(status_code=422, detail="Priority must be between 1 and 5")
+    raise HTTPException(status_code=404, detail="Task not found")
+
+@app.patch("/tasks/{task_id}/title")
+def update_task_title(task_id: int, title_update: TitleUpdateRequest):
+    for task in tasks:
+        if task.id == task_id:
+            if not title_update.title:
+                raise HTTPException(status_code=422, detail="Title cannot be empty")
+            task.title = title_update.title
+            return task
     raise HTTPException(status_code=404, detail="Task not found")
 

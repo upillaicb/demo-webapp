@@ -15,3 +15,6 @@ class Task(BaseModel):
 class PriorityUpdateRequest(BaseModel):
     priority: conint(ge=1, le=5) = 1
 
+class TitleUpdateRequest(BaseModel):
+    title: str
+
