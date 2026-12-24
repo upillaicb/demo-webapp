@@ -1,11 +1,9 @@
-from pydantic import BaseModel
-
+from pydantic import BaseModel, conint
 
 class TaskCreate(BaseModel):
     title: str
     description: str = ""
     priority: int = 1
-
 
 class Task(BaseModel):
     id: int
@@ -13,3 +11,7 @@ class Task(BaseModel):
     description: str
     priority: int
     completed: bool = False
+
+class PriorityUpdateRequest(BaseModel):
+    priority: conint(ge=1, le=5) = 1
+
