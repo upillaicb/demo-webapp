@@ -7,7 +7,15 @@ app = FastAPI(title="Demo Task Tracker")
 tasks: list[Task] = []
 
 @app.get("/tasks")
-def list_tasks():
+def list_tasks(completed: str = None):
+    if completed is not None:
+        if completed.lower() == 'true':
+            completed_filter = True
+        elif completed.lower() == 'false':
+            completed_filter = False
+        else:
+            raise HTTPException(status_code=400, detail="Invalid value for 'completed'. Must be 'true' or 'false'.")
+        return [task for task in tasks if task.completed == completed_filter]
     return tasks
 
 @app.post("/tasks")
