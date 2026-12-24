@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException
-from app.models import TaskCreate, Task
+from fastapi.responses import JSONResponse
+from app.models import TaskCreate, Task, PriorityUpdateRequest
 
 app = FastAPI(title="Demo Task Tracker")
 
@@ -42,5 +43,16 @@ def toggle_task_completion(task_id: int):
         if task.id == task_id:
             task.completed = not task.completed
             return task
+    raise HTTPException(status_code=404, detail="Task not found")
+
+@app.patch("/tasks/{task_id}/priority")
+def update_task_priority(task_id: int, priority_update: PriorityUpdateRequest):
+    for task in tasks:
+        if task.id == task_id:
+            if 1 <= priority_update.priority <= 5:
+                task.priority = priority_update.priority
+                return task
+            else:
+                raise HTTPException(status_code=422, detail="Priority must be between 1 and 5")
     raise HTTPException(status_code=404, detail="Task not found")
 
