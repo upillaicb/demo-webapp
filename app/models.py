@@ -11,7 +11,12 @@ class Task(BaseModel):
     description: str
     priority: int
     completed: bool = False
+    sort_field: str = None
+    sort_order: str = None
 
 class PriorityUpdateRequest(BaseModel):
     priority: conint(ge=1, le=5) = 1
+
+class TitleUpdateRequest(BaseModel):
+    title: str
 
