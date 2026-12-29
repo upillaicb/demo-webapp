@@ -15,3 +15,15 @@ class Task(BaseModel):
 class PriorityUpdateRequest(BaseModel):
     priority: conint(ge=1, le=5) = 1
 
+class TaskStatus(str, enum):
+    COMPLETED = 'completed'
+    PENDING = 'pending'
+
+class SortField(str, enum):
+    PRIORITY = 'priority'
+    CREATION_DATE = 'creation_date'
+
+class SortOrder(str, enum):
+    ASC = 'asc'
+    DESC = 'desc'
+
