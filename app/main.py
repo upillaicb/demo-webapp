@@ -1,23 +1,42 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
-from app.models import TaskCreate, Task, PriorityUpdateRequest
+from app.models import TaskCreate, Task, PriorityUpdateRequest, TaskStatus, SortField, SortOrder
+from typing import List
 
 app = FastAPI(title="Demo Task Tracker")
 
 # In-memory store (placeholder for database)
 tasks: list[Task] = []
 
-@app.get("/tasks")
-def list_tasks(completed: str = None):
-    if completed is not None:
-        if completed.lower() == 'true':
-            completed_filter = True
-        elif completed.lower() == 'false':
-            completed_filter = False
-        else:
-            raise HTTPException(status_code=400, detail="Invalid value for 'completed'. Must be 'true' or 'false'.")
-        return [task for task in tasks if task.completed == completed_filter]
+def sort_tasks(tasks: List[Task], sort_field: SortField, sort_order: SortOrder) -> List[Task]:
+    reverse = sort_order == SortOrder.DESC
+    if sort_field == SortField.PRIORITY:
+        return sorted(tasks, key=lambda x: x.priority, reverse=reverse)
+    elif sort_field == SortField.CREATION_DATE:
+        return sorted(tasks, key=lambda x: x.id, reverse=reverse)  # Assuming ID reflects creation order
     return tasks
+
+@app.get("/tasks")
+def list_tasks(
+    completed: TaskStatus = None,
+    sort_field: SortField = None,
+    sort_order: SortOrder = SortOrder.ASC,
+    search_query: str = None
+):
+    filtered_tasks = tasks
+    if completed == TaskStatus.COMPLETED:
+        filtered_tasks = [task for task in tasks if task.completed]
+    elif completed == TaskStatus.PENDING:
+        filtered_tasks = [task for task in tasks if not task.completed]
+    
+    if search_query:
+        search_query = search_query.lower()
+        filtered_tasks = [task for task in filtered_tasks if search_query in task.title.lower()]
+    
+    sorted_tasks = sort_tasks(filtered_tasks, sort_field, sort_order)
+    if not sorted_tasks:
+        return JSONResponse(content={'message': 'No tasks match your query'}, status_code=200)
+    return sorted_tasks
 
 @app.post("/tasks")
 def create_task(task: TaskCreate):
